@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useCallback } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { AppProvider } from './context/AppContext';
@@ -23,6 +23,25 @@ import Settings from './pages/Settings';
 function AppRoutes() {
   const location = useLocation();
 
+  const resetScroll = useCallback(() => {
+    const container = document.getElementById('main-scroll-container');
+    if (container) {
+      container.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      container.scrollTop = 0;
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+  }, []);
+
+  useEffect(() => {
+    resetScroll();
+  }, [location.pathname, resetScroll]);
+
   if (location.pathname === '/') {
     return <LandingPage />;
   }
@@ -33,7 +52,7 @@ function AppRoutes() {
 
   return (
     <Layout>
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" onExitComplete={resetScroll}>
         <Routes location={location} key={location.pathname}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/orders" element={<CustomerOrders />} />
