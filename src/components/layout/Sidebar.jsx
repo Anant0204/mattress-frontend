@@ -14,7 +14,6 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  BedDouble,
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -54,9 +53,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
           }`}
         >
           <NavLink to="/" className="flex items-center gap-2.5 min-w-0" title="Back to landing page">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#2563EB] text-white shadow-sm">
-              <BedDouble className="h-5 w-5" />
-            </div>
+            <img src="/images/favicon.png" alt="" className="h-9 w-9 shrink-0 object-contain" />
             {!isNarrow && (
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold tracking-tight text-white">

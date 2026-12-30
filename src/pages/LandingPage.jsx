@@ -4,7 +4,6 @@ import { motion, useScroll, useSpring } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  BedDouble,
   ArrowRight,
   ClipboardList,
   ShoppingCart,
@@ -258,9 +257,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#172B4D] text-white shadow-sm transition-transform group-hover:scale-105">
-              <BedDouble className="h-5 w-5" />
-            </div>
+            <img src="/images/favicon.png" alt="" className="h-9 w-9 object-contain transition-transform group-hover:scale-105" />
             <div className="leading-tight">
               <span className="block text-base font-bold tracking-tight text-[#172B4D]">
                 SlumberFlow
@@ -764,7 +761,7 @@ export default function LandingPage() {
 
       {/* Core Modules Grid (with Hover Popup & Icon Color Change) */}
       <section id="modules" className="border-t border-slate-200/80 bg-white py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="gsap-reveal flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-10">
             <div className="max-w-xl">
               <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
@@ -779,30 +776,30 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {MODULES.map((mod) => {
               const Icon = mod.icon;
               return (
                 <Link
                   key={mod.title}
                   to={mod.to}
-                  className="gsap-module-card card group p-6 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1.5 hover:scale-[1.015] hover:shadow-elevated hover:border-[#2563EB]/30"
+                  className="gsap-module-card card group p-4 flex flex-col justify-between gap-3 transition-all duration-200 hover:-translate-y-1.5 hover:scale-[1.015] hover:shadow-elevated hover:border-[#2563EB]/30"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
                       <div
-                        className={`flex h-11 w-11 items-center justify-center rounded-[10px] transition-all duration-200 group-hover:scale-105 ${mod.tone}`}
+                        className={`flex h-9 w-9 items-center justify-center rounded-[10px] transition-all duration-200 group-hover:scale-105 ${mod.tone}`}
                       >
-                        <Icon className="h-5 w-5 transition-colors duration-200" />
+                        <Icon className="h-4 w-4 transition-colors duration-200" />
                       </div>
                       <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
                         {mod.badge}
                       </span>
                     </div>
-                    <h3 className="mt-4 text-base font-bold text-[#172B4D] group-hover:text-[#2563EB] transition-colors">
+                    <h3 className="mt-3 text-sm font-bold sm:text-base text-[#172B4D] group-hover:text-[#2563EB] transition-colors">
                       {mod.title}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{mod.desc}</p>
+                    <p className="mt-1 text-xs leading-relaxed sm:text-[13px] text-slate-500">{mod.desc}</p>
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
                     Open module{' '}
@@ -979,9 +976,7 @@ export default function LandingPage() {
       <footer className="border-t border-slate-200 bg-white py-10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#172B4D] text-white">
-              <BedDouble className="h-4 w-4" />
-            </div>
+            <img src="/images/favicon.png" alt="" className="h-8 w-8 object-contain" />
             <div>
               <p className="text-sm font-bold text-[#172B4D]">SlumberFlow Bedding Co.</p>
               <p className="text-[11px] text-slate-500">

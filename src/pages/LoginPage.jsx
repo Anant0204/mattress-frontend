@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  BedDouble,
   Mail,
   Lock,
   Eye,
@@ -74,9 +73,7 @@ export default function LoginPage() {
           </button>
 
           <div className="mb-5 flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#172B4D] text-white shadow-sm">
-              <BedDouble className="h-5 w-5" />
-            </div>
+            <img src="/images/favicon.png" alt="" className="h-9 w-9 object-contain" />
             <div className="leading-tight">
               <span className="block text-base font-bold tracking-tight text-[#172B4D]">
                 SlumberFlow
