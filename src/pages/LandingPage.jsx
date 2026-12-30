@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useSpring } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   BedDouble,
   ArrowRight,
@@ -24,20 +26,24 @@ import {
 import { BarcodeSVG } from '../components/ui/BarcodeSVG';
 import ProductVisual from '../components/ui/ProductVisual';
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 18 },
-  visible: (delay = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.42, delay, ease: [0.16, 1, 0.3, 1] },
-  }),
-};
+gsap.registerPlugin(ScrollTrigger);
 
 const NAV_LINKS = [
+  { label: 'Showroom', href: '#collections' },
   { label: 'Workflow', href: '#workflow' },
   { label: 'Modules', href: '#modules' },
-  { label: 'Live Preview', href: '#preview' },
-  { label: 'Why SlumberFlow', href: '#benefits' },
+  { label: 'Inventory', href: '#preview' },
+];
+
+const MARQUEE_ITEMS = [
+  'Orthopedic Mattresses',
+  'Pocket Coil Hybrids',
+  'Upholstered Divan Bases',
+  'Adjustable Electric Frames',
+  'Cooling Gel Pillows',
+  'Organic Sateen Sheets',
+  'Barcode Receiving',
+  'Advance Order Tracking',
 ];
 
 const MODULES = [
@@ -109,16 +115,150 @@ const POS_STEPS = [
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const rootRef = useRef(null);
+  const heroBgRef = useRef(null);
   const [workflowTab, setWorkflowTab] = useState('orders');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Smooth top scroll progress bar via Framer Motion
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  // GSAP ScrollTrigger animations
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        // Subtle parallax on hero bedroom photography
+        if (heroBgRef.current) {
+          gsap.to(heroBgRef.current, {
+            yPercent: 16,
+            scale: 1.08,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroBgRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          });
+        }
+
+        // Scroll-triggered reveal for editorial sections
+        gsap.utils.toArray('.gsap-reveal').forEach((el) => {
+          gsap.fromTo(
+            el,
+            { opacity: 0, y: 34 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.72,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 84%',
+                once: true,
+              },
+            }
+          );
+        });
+
+        // Staggered reveal for photo gallery cards
+        gsap.fromTo(
+          '.gsap-photo-card',
+          { opacity: 0, y: 40, scale: 0.97 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.75,
+            stagger: 0.14,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '#collections',
+              start: 'top 76%',
+              once: true,
+            },
+          }
+        );
+
+        // Staggered reveal for module cards
+        gsap.fromTo(
+          '.gsap-module-card',
+          { opacity: 0, y: 28 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.58,
+            stagger: 0.08,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: '#modules',
+              start: 'top 78%',
+              once: true,
+            },
+          }
+        );
+
+        // Subtle zoom-in parallax on feature image
+        gsap.fromTo(
+          '.gsap-feature-img',
+          { scale: 1.08, y: 24 },
+          {
+            scale: 1,
+            y: -14,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#preview',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.7,
+            },
+          }
+        );
+
+        // Dashboard mockup subtle entrance scale
+        gsap.fromTo(
+          '.gsap-mockup',
+          { y: 30, scale: 0.97 },
+          {
+            y: 0,
+            scale: 1,
+            duration: 0.8,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '.gsap-mockup',
+              start: 'top 88%',
+              once: true,
+            },
+          }
+        );
+      }, rootRef);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] overflow-x-hidden">
-      {/* Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <div ref={rootRef} className="min-h-screen bg-[#F8FAFC] text-[#0F172A] overflow-x-hidden">
+      {/* Scroll Progress Indicator */}
+      <motion.div
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-[#2563EB]"
+      />
+
+      {/* Sticky Glass Navbar */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#172B4D] text-white shadow-sm">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#172B4D] text-white shadow-sm transition-transform group-hover:scale-105">
               <BedDouble className="h-5 w-5" />
             </div>
             <div className="leading-tight">
@@ -187,247 +327,339 @@ export default function LandingPage() {
         )}
       </header>
 
-      {/* Hero Section */}
-      <section className="relative pt-14 pb-16 sm:pt-20 sm:pb-24">
-        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.08),_transparent_70%)]" />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Hero Section with Full-Bleed Bedroom Photography + Parallax */}
+      <section className="relative overflow-hidden bg-[#0B1528] text-white">
+        <div ref={heroBgRef} className="absolute inset-0 h-[115%] w-full -top-[6%]">
+          <img
+            src="/images/hero-bedroom.jpg"
+            alt="Luxury orthopedic mattress on a midnight navy upholstered bed base"
+            className="h-full w-full object-cover object-center opacity-55"
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0B1528]/80 via-[#172B4D]/65 to-[#F8FAFC]" />
+
+        <div className="relative mx-auto max-w-7xl px-4 pt-16 pb-20 sm:px-6 sm:pt-24 sm:pb-28 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={0}
-              className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-3.5 py-1 text-xs font-semibold text-[#2563EB]"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45 }}
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-blue-100 backdrop-blur-md"
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              Purpose-built for Mattresses, Bed Bases & Bedding Retail
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              Modern Retail Platform for Mattresses, Bed Bases & Bedding
             </motion.div>
 
             <motion.h1
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={0.07}
-              className="mt-6 text-3xl font-extrabold tracking-tight text-[#172B4D] sm:text-5xl sm:leading-[1.12]"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.52, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-6 text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[56px] sm:leading-[1.08]"
             >
-              Run your entire bedding store from{' '}
-              <span className="text-[#2563EB]">one calm dashboard.</span>
+              Crafted for comfort.{' '}
+              <span className="text-blue-300">Built to run your store.</span>
             </motion.h1>
 
             <motion.p
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={0.14}
-              className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.52, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-blue-100/90 sm:text-lg"
             >
               Manage advance-booked customer orders, fast counter POS billing, supplier purchase
-              orders, barcode goods receiving, and final delivery balances — all designed for how
-              modern bedding retailers actually work.
+              orders, barcode goods receiving, and final delivery balances — all in one sleek
+              retail dashboard.
             </motion.p>
 
             <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={0.21}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.24 }}
               className="mt-8 flex flex-wrap items-center justify-center gap-3"
             >
-              <Link to="/dashboard" className="btn-primary px-6 py-3 text-sm sm:text-base">
+              <Link
+                to="/dashboard"
+                className="btn-secondary px-6 py-3 text-sm sm:text-base shadow-elevated"
+              >
                 Launch Live Dashboard <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/orders" className="btn-outline px-6 py-3 text-sm sm:text-base">
-                Explore Customer Orders
+              <Link
+                to="/login"
+                className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20 sm:text-base"
+              >
+                Sign In with Demo
               </Link>
-            </motion.div>
-
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={0.26}
-              className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Interactive local demo data
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Desktop, tablet & mobile ready
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Barcode & receipt print UI
-              </span>
             </motion.div>
           </div>
 
-          {/* Interactive Dashboard Preview Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-12 max-w-5xl rounded-[16px] border border-slate-200 bg-white p-2 sm:p-3 shadow-elevated"
-          >
-            <div className="overflow-hidden rounded-[12px] border border-slate-200/80 bg-[#F8FAFC]">
-              {/* Mock Browser / App Chrome */}
-              <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
-                  <span className="ml-3 hidden sm:inline rounded-md bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">
-                    slumberflow.app / dashboard
-                  </span>
+          {/* Modern Floating 3-Panel Hero Showcase */}
+          <div className="gsap-mockup mx-auto mt-14 max-w-6xl grid grid-cols-1 gap-4 lg:grid-cols-12 items-stretch">
+            {/* Left: Live Revenue Mix Bars Card */}
+            <div className="lg:col-span-4 rounded-[18px] border border-white/60 bg-white/95 p-5 shadow-elevated backdrop-blur-xl flex flex-col justify-between text-[#0F172A]">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Revenue Mix
+                  </p>
+                  <p className="mt-1 text-2xl font-extrabold tracking-tight text-[#172B4D]">
+                    $73,210
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => navigate('/dashboard')}
-                  className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1"
-                >
-                  Open interactive app <ChevronRight className="h-3.5 w-3.5" />
-                </button>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 text-[10px] font-semibold text-[#16A34A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A] animate-pulse" />
+                  Live
+                </span>
               </div>
 
-              {/* Mini Dashboard Layout */}
-              <div className="grid grid-cols-12">
-                {/* Mini Sidebar */}
-                <div className="hidden sm:flex sm:col-span-3 flex-col gap-1.5 bg-[#172B4D] p-4 text-slate-300">
-                  <div className="mb-3 flex items-center gap-2 text-white">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2563EB]">
-                      <BedDouble className="h-4 w-4" />
+              <div className="mt-5 flex h-28 items-end gap-2.5">
+                {[
+                  { m: 'Jul', a: ['55%', '78%', '48%', '68%', '55%'], b: ['20%', '34%', '24%', '18%', '20%'], d: 3.4 },
+                  { m: 'Aug', a: ['66%', '46%', '82%', '60%', '66%'], b: ['24%', '40%', '22%', '30%', '24%'], d: 3.8 },
+                  { m: 'Sep', a: ['60%', '84%', '52%', '72%', '60%'], b: ['22%', '30%', '42%', '24%', '22%'], d: 3.2 },
+                  { m: 'Oct', a: ['74%', '54%', '88%', '64%', '74%'], b: ['26%', '42%', '26%', '34%', '26%'], d: 3.6 },
+                  { m: 'Nov', a: ['86%', '62%', '94%', '72%', '86%'], b: ['30%', '46%', '22%', '36%', '30%'], d: 4.0 },
+                  { m: 'Dec', a: ['96%', '70%', '88%', '98%', '96%'], b: ['34%', '50%', '30%', '44%', '34%'], d: 3.5 },
+                ].map((bar, idx) => (
+                  <div key={bar.m} className="flex-1 flex flex-col items-center gap-1.5">
+                    <div className="w-full flex items-end justify-center gap-1 h-24">
+                      <motion.div
+                        className="w-2.5 rounded-t-md bg-[#172B4D]"
+                        initial={{ height: bar.a[0] }}
+                        animate={{ height: bar.a }}
+                        transition={{
+                          duration: bar.d,
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                          delay: idx * 0.18,
+                        }}
+                      />
+                      <motion.div
+                        className="w-2.5 rounded-t-md bg-[#2563EB]"
+                        initial={{ height: bar.b[0] }}
+                        animate={{ height: bar.b }}
+                        transition={{
+                          duration: bar.d + 0.4,
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                          delay: idx * 0.22,
+                        }}
+                      />
                     </div>
-                    <span className="text-sm font-bold">SlumberFlow</span>
+                    <span className="text-[10px] font-medium text-slate-400">{bar.m}</span>
                   </div>
-                  {[
-                    { label: 'Dashboard', active: true },
-                    { label: 'Customer Orders', badge: '5' },
-                    { label: 'POS / Counter' },
-                    { label: 'Inventory', badge: '3' },
-                    { label: 'Goods Receiving' },
-                    { label: 'Deliveries' },
-                  ].map((n) => (
-                    <div
-                      key={n.label}
-                      className={`flex items-center justify-between rounded-lg px-3 py-1.5 text-xs font-medium ${
-                        n.active ? 'bg-[#2563EB] text-white' : 'text-blue-100/75'
-                      }`}
-                    >
-                      <span>{n.label}</span>
-                      {n.badge && (
-                        <span className="rounded-full bg-white/15 px-1.5 py-0.2 text-[10px]">
-                          {n.badge}
-                        </span>
-                      )}
-                    </div>
-                  ))}
+                ))}
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] font-medium text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#172B4D]" /> Orders (80%)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#2563EB]" /> POS (20%)
+                </span>
+              </div>
+            </div>
+
+            {/* Center: Clean Editorial Showroom Image Card */}
+            <div className="lg:col-span-4 relative overflow-hidden rounded-[18px] border border-white/40 shadow-elevated min-h-[240px] group">
+              <img
+                src="/images/hero-bedroom.jpg"
+                alt="SlumberFlow luxury mattress display"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B1528]/85 via-[#0B1528]/20 to-transparent" />
+              <div className="relative flex h-full flex-col justify-between p-5 text-white">
+                <div className="flex justify-between items-center">
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider backdrop-blur-md">
+                    Bedding Retail OS
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/dashboard')}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 backdrop-blur-md hover:bg-white/25 transition-colors"
+                    aria-label="Open dashboard"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
                 </div>
-
-                {/* Mini Main Canvas */}
-                <div className="col-span-12 sm:col-span-9 p-4 sm:p-5 space-y-4">
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    {[
-                      { label: "Today's Sales", value: '$3,180', delta: '+14.2%', color: 'text-[#16A34A]' },
-                      { label: 'Customer Orders', value: '7 Active', delta: '80% share', color: 'text-[#2563EB]' },
-                      { label: 'Available Stock', value: '122 Units', delta: '12 SKUs', color: 'text-slate-600' },
-                      { label: 'Pending Balance', value: '$4,284', delta: 'On delivery', color: 'text-amber-600' },
-                    ].map((kpi) => (
-                      <div key={kpi.label} className="rounded-[10px] border border-slate-200/80 bg-white p-3">
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                          {kpi.label}
-                        </p>
-                        <p className="mt-1 text-base sm:text-lg font-bold text-[#172B4D]">{kpi.value}</p>
-                        <p className={`mt-0.5 text-[10px] font-semibold ${kpi.color}`}>{kpi.delta}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Mini Chart + Live Order Row */}
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                    <div className="rounded-[10px] border border-slate-200/80 bg-white p-4 lg:col-span-2">
-                      <div className="flex items-center justify-between mb-3">
-                        <p className="text-xs font-bold text-[#172B4D]">Revenue Mix (Orders vs POS)</p>
-                        <span className="text-[10px] font-semibold text-slate-400">Last 6 months</span>
-                      </div>
-                      <div className="flex h-28 items-end gap-2.5 pt-2">
-                        {[
-                          { m: 'Jul', a: ['55%', '78%', '48%', '68%', '55%'], b: ['18%', '32%', '24%', '16%', '18%'], d: 3.4 },
-                          { m: 'Aug', a: ['66%', '46%', '82%', '60%', '66%'], b: ['22%', '38%', '20%', '30%', '22%'], d: 3.8 },
-                          { m: 'Sep', a: ['60%', '84%', '52%', '72%', '60%'], b: ['20%', '28%', '42%', '22%', '20%'], d: 3.2 },
-                          { m: 'Oct', a: ['74%', '54%', '88%', '64%', '74%'], b: ['24%', '40%', '26%', '34%', '24%'], d: 3.6 },
-                          { m: 'Nov', a: ['86%', '62%', '94%', '72%', '86%'], b: ['28%', '44%', '22%', '36%', '28%'], d: 4.0 },
-                          { m: 'Dec', a: ['96%', '70%', '88%', '98%', '96%'], b: ['32%', '48%', '30%', '42%', '32%'], d: 3.5 },
-                        ].map((bar, idx) => (
-                          <div key={bar.m} className="flex-1 flex flex-col items-center gap-1.5">
-                            <div className="w-full flex items-end justify-center gap-1 h-24">
-                              <motion.div
-                                className="w-2.5 sm:w-3.5 rounded-t bg-[#172B4D]"
-                                initial={{ height: bar.a[0] }}
-                                animate={{ height: bar.a }}
-                                transition={{
-                                  duration: bar.d,
-                                  repeat: Infinity,
-                                  ease: 'easeInOut',
-                                  delay: idx * 0.18,
-                                }}
-                              />
-                              <motion.div
-                                className="w-2.5 sm:w-3.5 rounded-t bg-[#2563EB]"
-                                initial={{ height: bar.b[0] }}
-                                animate={{ height: bar.b }}
-                                transition={{
-                                  duration: bar.d + 0.4,
-                                  repeat: Infinity,
-                                  ease: 'easeInOut',
-                                  delay: idx * 0.22,
-                                }}
-                              />
-                            </div>
-                            <span className="text-[10px] font-medium text-slate-400">{bar.m}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="rounded-[10px] border border-slate-200/80 bg-white p-4 space-y-2.5">
-                      <p className="text-xs font-bold text-[#172B4D]">Recent Order</p>
-                      <div className="flex items-center gap-2.5">
-                        <ProductVisual type="mattress" accent="#2563EB" className="h-10 w-11 shrink-0" />
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-slate-800">
-                            ORD-1041 · Bennett
-                          </p>
-                          <p className="text-[10px] text-slate-500">King Hybrid + Base</p>
-                        </div>
-                      </div>
-                      <div className="space-y-1.5 pt-1 text-[11px]">
-                        <div className="flex justify-between">
-                          <span className="text-slate-500">Total</span>
-                          <span className="font-bold text-[#172B4D]">$2,398.00</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-slate-500">Advance Paid</span>
-                          <span className="font-semibold text-[#16A34A]">$1,000.00</span>
-                        </div>
-                        <div className="flex justify-between border-t border-slate-100 pt-1.5">
-                          <span className="text-slate-500">Balance Due</span>
-                          <span className="font-bold text-amber-600">$1,398.00</span>
-                        </div>
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[10px] font-semibold text-sky-700">
-                        <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
-                        Ready for Delivery
-                      </span>
-                    </div>
-                  </div>
+                <div>
+                  <p className="text-xs text-blue-200 font-medium">Available Inventory</p>
+                  <p className="text-2xl font-extrabold tracking-tight">122 Ready Units</p>
+                  <p className="mt-0.5 text-[11px] text-blue-100/80">
+                    Mattresses · Bed Bases · Pillows · Linens
+                  </p>
                 </div>
               </div>
             </div>
-          </motion.div>
+
+            {/* Right: Live Order Progress Card */}
+            <div className="lg:col-span-4 rounded-[18px] border border-white/60 bg-white/95 p-5 shadow-elevated backdrop-blur-xl flex flex-col justify-between text-[#0F172A]">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <ProductVisual type="mattress" accent="#2563EB" className="h-11 w-12 shrink-0" />
+                  <div>
+                    <p className="text-xs font-bold text-[#172B4D]">ORD-1041 · Bennett</p>
+                    <p className="text-[11px] text-slate-500">King Hybrid + Adjustable Base</p>
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[10px] font-semibold text-sky-700">
+                  Ready
+                </span>
+              </div>
+
+              <div className="my-5 space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-semibold">
+                  <span className="text-slate-500">Order Progress</span>
+                  <span className="text-[#2563EB]">Stage 4 of 7</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <motion.div
+                    initial={{ width: '15%' }}
+                    animate={{ width: ['52%', '74%', '52%'] }}
+                    transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+                    className="h-full rounded-full bg-gradient-to-r from-[#172B4D] to-[#2563EB]"
+                  />
+                </div>
+                <div className="flex justify-between text-[10px] text-slate-400">
+                  <span>Booked</span>
+                  <span>Advance</span>
+                  <span>Received</span>
+                  <span>Delivery</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 rounded-[12px] bg-slate-50 border border-slate-100 p-3 text-center">
+                <div>
+                  <p className="text-[10px] font-medium text-slate-400">Total</p>
+                  <p className="text-xs font-bold text-[#172B4D]">$2,398</p>
+                </div>
+                <div className="border-x border-slate-200">
+                  <p className="text-[10px] font-medium text-slate-400">Advance</p>
+                  <p className="text-xs font-bold text-[#16A34A]">$1,000</p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-medium text-slate-400">Balance</p>
+                  <p className="text-xs font-bold text-amber-600">$1,398</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Smooth Infinite Category Marquee */}
+      <div className="overflow-hidden border-y border-slate-200/80 bg-white py-3.5">
+        <motion.div
+          animate={{ x: ['0%', '-50%'] }}
+          transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+          className="flex w-max items-center gap-10 whitespace-nowrap"
+        >
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+            <span
+              key={idx}
+              className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-widest text-slate-500"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
+              {item}
+            </span>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* Editorial Showroom & Product Photography Bento */}
+      <section id="collections" className="py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="gsap-reveal mx-auto max-w-2xl text-center mb-12">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
+              Made for Bedding Retail
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#172B4D] sm:text-4xl">
+              From showroom floor to customer bedroom
+            </h2>
+            <p className="mt-3 text-sm text-slate-600 sm:text-base">
+              Whether you sell custom pocket-coil mattresses, upholstered bed bases, or crisp
+              sateen linen sets — every SKU stays organized and ready to bill.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* Large Showroom Card */}
+            <Link
+              to="/pos"
+              className="gsap-photo-card group relative overflow-hidden rounded-[18px] bg-[#172B4D] shadow-card lg:col-span-7 min-h-[320px] sm:min-h-[380px] flex items-end"
+            >
+              <img
+                src="/images/bedding-showroom.jpg"
+                alt="Modern luxury mattress and bedding retail showroom"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B1528]/90 via-[#0B1528]/35 to-transparent" />
+              <div className="relative p-6 sm:p-8 text-white">
+                <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold backdrop-blur-md">
+                  Showroom & POS Billing
+                </span>
+                <h3 className="mt-3 text-xl font-bold sm:text-2xl">
+                  Built for fast counter checkout
+                </h3>
+                <p className="mt-1.5 max-w-md text-xs sm:text-sm text-blue-100/90">
+                  Scan barcodes, apply showroom discounts, accept cash or card, and print receipts
+                  in seconds while keeping inventory synced.
+                </p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300 group-hover:text-white transition-colors">
+                  Explore POS Screen <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+            </Link>
+
+            {/* Right Stack: Mattress Cutaway + Pillows & Linen */}
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1 lg:col-span-5">
+              <Link
+                to="/inventory"
+                className="gsap-photo-card group relative overflow-hidden rounded-[18px] bg-slate-900 shadow-card min-h-[210px] flex items-end"
+              >
+                <img
+                  src="/images/mattress-layers.jpg"
+                  alt="Hybrid mattress cutaway layers showing foam and pocket coils"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B1528]/85 via-[#0B1528]/30 to-transparent" />
+                <div className="relative p-5 text-white">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-blue-300">
+                    Mattresses & Bases
+                  </span>
+                  <h3 className="mt-1 text-base font-bold">
+                    Size, firmness & reserved stock tracking
+                  </h3>
+                </div>
+              </Link>
+
+              <Link
+                to="/orders"
+                className="gsap-photo-card group relative overflow-hidden rounded-[18px] bg-slate-900 shadow-card min-h-[210px] flex items-end"
+              >
+                <img
+                  src="/images/pillows-linen.jpg"
+                  alt="Luxury white loft pillows, sateen sheets and grey duvet"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B1528]/85 via-[#0B1528]/30 to-transparent" />
+                <div className="relative p-5 text-white">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+                    Pillows & Accessories
+                  </span>
+                  <h3 className="mt-1 text-base font-bold">
+                    Bundle linens & toppers into any order
+                  </h3>
+                </div>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Metrics Strip */}
       <section className="border-y border-slate-200/80 bg-white py-10">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
+        <div className="gsap-reveal mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
           {[
             { value: '80 / 20', label: 'Customer Orders vs POS split built in' },
             { value: '7 Stages', label: 'Visual order-to-settlement progress tracking' },
@@ -447,7 +679,7 @@ export default function LandingPage() {
       {/* Dual Business Workflow */}
       <section id="workflow" className="py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="gsap-reveal mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
               Real Retail Workflows
             </p>
@@ -460,7 +692,6 @@ export default function LandingPage() {
             </p>
           </div>
 
-          {/* Workflow Toggle */}
           <div className="mt-8 flex justify-center">
             <div className="inline-flex rounded-[12px] border border-slate-200 bg-white p-1 shadow-soft">
               <button
@@ -488,7 +719,6 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Steps Grid */}
           <motion.div
             key={workflowTab}
             initial={{ opacity: 0, y: 12 }}
@@ -499,7 +729,10 @@ export default function LandingPage() {
             }`}
           >
             {(workflowTab === 'orders' ? CUSTOMER_ORDER_STEPS : POS_STEPS).map((step) => (
-              <div key={step.num} className="card p-5 flex items-start gap-3.5">
+              <div
+                key={step.num}
+                className="card p-5 flex items-start gap-3.5 transition-all duration-200 hover:-translate-y-1 hover:shadow-card"
+              >
                 <div
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${
                     workflowTab === 'orders' ? 'bg-[#172B4D]' : 'bg-[#2563EB]'
@@ -529,10 +762,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Core Modules Grid */}
+      {/* Core Modules Grid (with Hover Popup & Icon Color Change) */}
       <section id="modules" className="border-t border-slate-200/80 bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-10">
+          <div className="gsap-reveal flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-10">
             <div className="max-w-xl">
               <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
                 All-in-One Modules
@@ -553,7 +786,7 @@ export default function LandingPage() {
                 <Link
                   key={mod.title}
                   to={mod.to}
-                  className="card group p-6 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1.5 hover:scale-[1.015] hover:shadow-elevated hover:border-[#2563EB]/30"
+                  className="gsap-module-card card group p-6 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1.5 hover:scale-[1.015] hover:shadow-elevated hover:border-[#2563EB]/30"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
@@ -572,7 +805,8 @@ export default function LandingPage() {
                     <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{mod.desc}</p>
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
-                    Open module <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    Open module{' '}
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </Link>
               );
@@ -581,10 +815,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Feature Preview Strip: Barcode + Visual Inventory */}
-      <section id="preview" className="py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-8 lg:grid-cols-2 items-center">
-          <div className="space-y-5">
+      {/* Feature Preview Strip: Mattress Photo + Barcode Label */}
+      <section id="preview" className="py-16 sm:py-24 overflow-hidden">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-2 items-center">
+          <div className="gsap-reveal space-y-5">
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
               Barcode & Inventory Control
             </p>
@@ -619,59 +853,58 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="card p-5 flex flex-col items-center text-center">
-              <ProductVisual type="mattress" accent="#2563EB" className="h-24 w-32 mb-4" />
-              <p className="text-sm font-bold text-[#172B4D]">CloudRest Hybrid Mattress</p>
-              <p className="text-xs text-slate-500 mt-0.5">Queen (60" × 80") · SKU: MAT-CRH-QN</p>
-              <div className="mt-4 w-full flex justify-center">
-                <BarcodeSVG value="890101442190" height={40} />
-              </div>
-              <p className="mt-2 text-lg font-extrabold text-[#172B4D]">$899.00</p>
+          <div className="relative">
+            <div className="overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-elevated">
+              <img
+                src="/images/mattress-layers.jpg"
+                alt="Luxury hybrid mattress cutaway layers"
+                className="gsap-feature-img h-64 sm:h-80 w-full object-cover"
+              />
             </div>
 
-            <div className="space-y-4">
-              <div className="card p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-blue-50 text-[#2563EB]">
-                    <Layers className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">Reserved vs Available</p>
-                    <p className="text-base font-bold text-[#172B4D]">14 Total · 5 Reserved · 9 Avail</p>
-                  </div>
-                </div>
+            {/* Floating Barcode Label Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.45 }}
+              className="mt-4 sm:mt-0 sm:absolute sm:-bottom-8 sm:-left-6 sm:w-64 rounded-[14px] border border-slate-200 bg-white p-4 shadow-elevated text-center"
+            >
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#172B4D]">
+                SlumberFlow Bedding Co.
+              </p>
+              <p className="mt-0.5 text-xs font-semibold text-slate-800">
+                CloudRest Hybrid · Queen
+              </p>
+              <div className="mt-2 flex justify-center">
+                <BarcodeSVG value="890101442190" height={34} />
               </div>
-              <div className="card p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-emerald-50 text-[#16A34A]">
-                    <CreditCard className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">Advance & Balance Tracking</p>
-                    <p className="text-base font-bold text-[#172B4D]">Zero missed payments</p>
-                  </div>
-                </div>
+              <p className="mt-1 text-base font-extrabold text-[#172B4D]">$899.00</p>
+            </motion.div>
+
+            {/* Floating Stock Pill */}
+            <motion.div
+              initial={{ opacity: 0, y: -16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.45, delay: 0.12 }}
+              className="hidden sm:flex items-center gap-2.5 absolute -top-5 -right-4 rounded-[12px] border border-slate-200 bg-white px-4 py-2.5 shadow-elevated"
+            >
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-[#16A34A]">
+                <Layers className="h-4 w-4" />
               </div>
-              <div className="card p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-amber-50 text-[#F59E0B]">
-                    <Clock className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">Delivery Reminders</p>
-                    <p className="text-base font-bold text-[#172B4D]">Track driver ETA & notes</p>
-                  </div>
-                </div>
+              <div className="text-left">
+                <p className="text-[10px] font-semibold uppercase text-slate-400">Stock Sync</p>
+                <p className="text-xs font-bold text-[#172B4D]">14 Total · 5 Reserved</p>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
       {/* Why SlumberFlow */}
       <section id="benefits" className="border-t border-slate-200/80 bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="gsap-reveal mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {[
               {
@@ -682,7 +915,7 @@ export default function LandingPage() {
               {
                 icon: Sparkles,
                 title: 'Clean, Fast Interface',
-                desc: 'Built with a calm navy-and-white SaaS design system, subtle Framer Motion feedback, and full mobile responsiveness.',
+                desc: 'Built with a calm navy-and-white SaaS design system, subtle scroll choreography, and full mobile responsiveness.',
               },
               {
                 icon: CreditCard,
@@ -692,7 +925,10 @@ export default function LandingPage() {
             ].map((b) => {
               const Icon = b.icon;
               return (
-                <div key={b.title} className="rounded-[14px] border border-slate-200/80 bg-[#F8FAFC] p-6">
+                <div
+                  key={b.title}
+                  className="rounded-[14px] border border-slate-200/80 bg-[#F8FAFC] p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-card"
+                >
                   <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#172B4D] text-white">
                     <Icon className="h-5 w-5" />
                   </div>
@@ -705,36 +941,41 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Final CTA Banner */}
+      {/* Final CTA Banner with Subtle Photo Backdrop */}
       <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[20px] bg-[#172B4D] px-6 py-12 text-center text-white shadow-elevated sm:px-12 sm:py-16">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">
-              Explore the full SlumberFlow retail dashboard
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-blue-100/85 sm:text-base">
-              Pre-loaded with realistic mattresses, bed bases, pillows, customer orders, supplier POs,
-              and POS sales. Everything persists right in your browser.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to="/dashboard"
-                className="btn-secondary px-6 py-3 text-sm sm:text-base"
-              >
-                Open Dashboard <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/pos"
-                className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-white/25 bg-white/10 px-6 py-3 text-sm font-medium text-white transition-all hover:bg-white/20 sm:text-base"
-              >
-                Launch POS Counter
-              </Link>
+          <div className="gsap-reveal relative overflow-hidden rounded-[22px] bg-[#172B4D] px-6 py-14 text-center text-white shadow-elevated sm:px-12 sm:py-20">
+            <img
+              src="/images/pillows-linen.jpg"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover opacity-20"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0B1528]/90 via-[#172B4D]/80 to-[#0B1528]/90" />
+            <div className="relative">
+              <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">
+                Explore the full SlumberFlow retail dashboard
+              </h2>
+              <p className="mx-auto mt-3 max-w-xl text-sm text-blue-100/85 sm:text-base">
+                Pre-loaded with realistic mattresses, bed bases, pillows, customer orders, supplier
+                POs, and POS sales. Everything persists right in your browser.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Link to="/dashboard" className="btn-secondary px-6 py-3 text-sm sm:text-base">
+                  Open Dashboard <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-white/25 bg-white/10 px-6 py-3 text-sm font-medium text-white backdrop-blur-sm transition-all hover:bg-white/20 sm:text-base"
+                >
+                  Login with Demo
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Footer — Company Demo Details Only */}
       <footer className="border-t border-slate-200 bg-white py-10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Search,
   ScanBarcode,
@@ -12,6 +12,8 @@ import {
   Printer,
   CheckCircle2,
   Tag,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
@@ -33,7 +35,19 @@ export default function POSSales() {
   const [discount, setDiscount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('Card');
   const [receiptSale, setReceiptSale] = useState(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const barcodeRef = useRef(null);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const handleKey = (e) => {
+      if (e.key === 'Escape' && !receiptSale) {
+        setIsFullscreen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [isFullscreen, receiptSale]);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -150,7 +164,13 @@ export default function POSSales() {
   };
 
   return (
-    <PageTransition className="space-y-4">
+    <PageTransition
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-40 bg-[#F8FAFC] overflow-y-auto p-4 sm:p-6 space-y-4'
+          : 'space-y-4'
+      }
+    >
       {/* Top Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -159,9 +179,27 @@ export default function POSSales() {
             Fast walk-in billing with barcode scanning, instant stock deduction & receipt printing.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-[10px] px-3 py-2 self-start sm:self-auto">
-          <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
-          <span>{posSales.length} counter sales recorded</span>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-[10px] px-3 py-2">
+            <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
+            <span>{posSales.length} counter sales recorded</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsFullscreen((v) => !v)}
+            className={isFullscreen ? 'btn-primary text-xs !py-2' : 'btn-outline text-xs !py-2'}
+            title={isFullscreen ? 'Exit Full Screen (Esc)' : 'Open Full Screen POS'}
+          >
+            {isFullscreen ? (
+              <>
+                <Minimize2 className="h-3.5 w-3.5" /> Exit Full Screen
+              </>
+            ) : (
+              <>
+                <Maximize2 className="h-3.5 w-3.5" /> Full Screen
+              </>
+            )}
+          </button>
         </div>
       </div>
 
